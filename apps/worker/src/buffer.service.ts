@@ -86,7 +86,7 @@ export class BufferService {
     } catch (err) {
       logger.error(`Flush failed for ${deviceId}: ${(err as Error).message}`);
       return;
-    } finally{
+    } finally {
       if (buffer) buffer.flushing = false;
     }
     items.length = 0;
