@@ -56,3 +56,11 @@ export interface DeviceHistoryOutput {
   page: number;
   limit: number;
 }
+
+export interface DeviceSensoryAggregateOutput {
+  ts: number;
+  min: number;
+  max: number;
+  avg: number;
+  count: number;
+}

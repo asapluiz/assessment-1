@@ -1,8 +1,12 @@
-import { DeviceHistoryOutput } from '@enocean/common';
+import { DeviceHistoryOutput, DeviceSensoryAggregateOutput } from '@enocean/common';
 import { Controller, Get, Param, Query } from '@nestjs/common';
 
 import { DeviceService } from './device.service';
-import { DeviceHistoryIdParamDto, DeviceHistoryQueryDto } from './deviceHistory.dto';
+import { DeviceHistoryIdParamDto, DeviceHistoryQueryDto } from './dto/deviceHistory.dto';
+import {
+  DeviceSensorAggregateIdParamDto,
+  DeviceSensorAggregateQueryDto,
+} from './dto/deviceSensorAggregate.dto';
 
 @Controller('devices')
 export class DeviceController {
@@ -22,5 +26,13 @@ export class DeviceController {
       page,
       limit,
     };
+  }
+
+  @Get('/:deviceId/sensors/:sensor/aggregate')
+  async getDeviceSensorAggregate(
+    @Param() params: DeviceSensorAggregateIdParamDto,
+    @Query() query: DeviceSensorAggregateQueryDto,
+  ): Promise<DeviceSensoryAggregateOutput[]> {
+    return await this.devicesService.getDeviceSensoryAggregate(params, query);
   }
 }

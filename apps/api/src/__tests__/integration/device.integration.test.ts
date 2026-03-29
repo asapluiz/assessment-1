@@ -2,7 +2,7 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 
-import { ApiModule } from '../api.module';
+import { ApiModule } from '../../api.module';
 
 describe('DeviceController (e2e)', () => {
   let app: INestApplication;

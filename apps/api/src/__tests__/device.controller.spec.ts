@@ -1,10 +1,12 @@
 import { PaginatedOutput } from '@enocean/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
 
 import { DeviceController } from '../device/device.controller';
 import { Device } from '../device/device.schema';
 import { DeviceService } from '../device/device.service';
-import { DeviceHistoryIdParamDto, DeviceHistoryQueryDto } from '../device/deviceHistory.dto';
+import { DeviceHistoryIdParamDto, DeviceHistoryQueryDto } from '../device/dto/deviceHistory.dto';
 
 const DB_HISTORY: PaginatedOutput<Device[]> = {
   data: [
@@ -79,5 +81,30 @@ describe('DeviceController', () => {
 
     expect(service.getDeviceHistory).toHaveBeenCalledTimes(1);
     expect(result).toEqual(controllerHistory);
+  });
+
+  it('should fail validation when deviceId param is missing', async () => {
+    const invalidParams = plainToInstance(DeviceHistoryIdParamDto, {});
+
+    const errors = await validate(invalidParams);
+
+    expect(errors.length).toBeGreaterThan(0);
+    expect(errors[0].property).toBe('deviceId');
+    expect(service.getDeviceHistory).not.toHaveBeenCalled();
+  });
+
+  it('should fail validation when query params are invalid types', async () => {
+    const invalidQuery = plainToInstance(DeviceHistoryQueryDto, {
+      from: 't',
+      to: 't',
+      limit: 't',
+      page: 't',
+      sensor: 22,
+    });
+
+    const errors = await validate(invalidQuery);
+
+    expect(errors.length).toBe(5);
+    expect(service.getDeviceHistory).not.toHaveBeenCalled();
   });
 });
