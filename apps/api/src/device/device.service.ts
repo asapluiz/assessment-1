@@ -1,8 +1,10 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { PaginatedOutput } from '@enocean/common';
+import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+import { Model } from 'mongoose';
 
 import { Device, DeviceDocument } from './device.schema';
+import { DeviceHistoryQueryDto } from './deviceHistory.dto';
 
 @Injectable()
 export class DeviceService {
@@ -11,21 +13,47 @@ export class DeviceService {
     private readonly deviceModel: Model<DeviceDocument>,
   ) {}
 
-  async findAll(): Promise<Device[]> {
-    return this.deviceModel.find().sort({ createdAt: -1 }).exec();
-  }
+  async getDeviceHistory(
+    deviceId: string,
+    query: DeviceHistoryQueryDto,
+  ): Promise<PaginatedOutput<Device[]>> {
+    const { page, limit, sensor, from, to } = query;
 
-  async findById(id: string): Promise<Device> {
-    if (!Types.ObjectId.isValid(id)) {
-      throw new NotFoundException('Device not found');
+    const filter: Record<string, any> = { deviceId };
+
+    if (sensor) {
+      filter.sensor = sensor;
     }
 
-    const user = await this.deviceModel.findById(id).exec();
+    if (from || to) {
+      filter.ts = {};
 
-    if (!user) {
-      throw new NotFoundException('Device not found');
+      if (from) {
+        filter.ts.$gte = from;
+      }
+
+      if (to) {
+        filter.ts.$lte = to;
+      }
     }
 
-    return user;
+    const skip = (page - 1) * limit;
+
+    const [items, total] = await Promise.all([
+      this.deviceModel.find(filter).sort({ ts: -1 }).skip(skip).limit(limit).lean().exec(),
+      this.deviceModel.countDocuments(filter).exec(),
+    ]);
+
+    return {
+      data: items,
+      pagination: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+        hasNextPage: page * limit < total,
+        hasPrevPage: page > 1,
+      },
+    };
   }
 }

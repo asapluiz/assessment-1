@@ -37,3 +37,22 @@ export interface BufferEntry {
   timer: ReturnType<typeof setTimeout> | null;
   flushing: boolean;
 }
+
+export interface PaginatedOutput<T> {
+  data: T;
+  pagination: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+    hasNextPage: boolean;
+    hasPrevPage: boolean;
+  };
+}
+
+export interface DeviceHistoryOutput {
+  data: DeviceHistoryDoc[];
+  total: number;
+  page: number;
+  limit: number;
+}

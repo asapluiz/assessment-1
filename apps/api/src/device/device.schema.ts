@@ -18,7 +18,7 @@ export class Device {
   value!: number;
 
   @Prop({ required: true })
-  injestedAt!: Date;
+  ingestedAt!: Date;
 }
 
 export const DeviceSchema = SchemaFactory.createForClass(Device);
