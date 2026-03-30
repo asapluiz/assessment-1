@@ -2,83 +2,77 @@
 
 ## AI Tool Usage Disclosure
 
-AI tools are allowed in this assessment.
+AI tools were used in this assessment.
 
-We care about engineering judgment, verification, and ownership of the result — not whether you used AI.
+Use focused on implementation guidance, NestJs validation patterns, MongoDB aggregation reasoning, Nestjs test scaffolding, and documentation support.
 
-If you used any AI assistant (ChatGPT, Copilot, Claude, etc.), document it here.
-
-If you did not use AI tools, state that explicitly.
+All outputs were reviewed and adjusted against the actual requirements and expected API behavior.
 
 ---
 
 ## Tools Used
 
-List all AI tools used:
-
-- Tool name:
-- Version / model (if known):
-- How frequently used: (rare / occasional / heavy)
-
-Example:
-
-- ChatGPT (GPT-5.x), occasional
-- GitHub Copilot, heavy
+- Tool name: ChatGPT and Claude sonnet
+- Version / model: GPT-5.4 Thinking / model: Claude sonnet 4.6
+- How frequently used: heavy
 
 ---
 
 ## What AI Was Used For
 
-Describe what the AI helped with:
+AI was used for the following:
 
-- Code generation
-- Refactoring
+- Code scaffolding
+  - Scaffold NestJS controller, service, DTO, and schema examples
+  - Scaffold NestJs test examples for controller and route-level testing
+
 - Debugging ideas
-- Test scaffolding
-- Documentation
+  - Explained why validation was not triggering using NestJS validator
+  - Explained why after fixing concurrency issue some data were lost 
+
 - Architecture reasoning
+  - Clarified NestJS module responsibilities
+  - Clarified the difference between model name and collection name
+  - Explained feature module boundaries versus root module responsibilities
+  - Explained fixed time-bucket aggregation semantics
+
 - Other
-
-Be specific.
-
-Example:
-
-- Generated initial mutex pattern for buffer locking
-- Suggested Mongo atomic update strategy
-- Drafted integration test structure
-
+  - Helped explain MongoDB bucketing logic and aggregation windows
+  - Helped interpret acceptance criteria and edge-case handling requirements
 ---
 
 ## Verification Process
 
-Explain how you verified AI-generated output:
+AI-generated output was verified through:
 
-- Tests written or updated
 - Manual reasoning
-- Logs / debugging
-- Code review
-- Stress testing
-- Reruns for determinism
+  - Reviewed all suggested controller, DTO, and service structures against the requested API contract
+  - Checked that route shapes, validation rules, and response shapes matched the stated requirements
+  - Reviewed aggregation semantics, especially time bucket alignment and interval handling
 
-Example:
+- Correction through iteration
+  - Refined earlier suggestions when requirements became clearer
+  - Adjusted validation, and aggregation explanations based on follow-up questions
 
-- Wrote failing test before fix
-- Verified deterministic behavior over 20 runs
-- Reviewed concurrency logic manually
-- Confirmed no event loss in history
+- Behavior validation by examples
+  - Used concrete timestamp and bucket examples to verify interval behavior
+  - Checked expected output examples against the aggregation design
 
 ---
 
 ## Corrections Made to AI Output
 
-If AI produced incorrect or unsafe suggestions:
+Several AI outputs required correction or refinement during the conversation:
 
-- What was wrong?
-- How did you fix it?
+- Validation assumptions
+  - Clarified that DTOs alone do not enforce validation without `ValidationPipe`
+  - Clarified that TypeScript types alone do not validate runtime input
 
-Example:
+- MongoDB aggregation structure
+  - Clarified that raw field assignment such as `ts: '$ts'` is invalid inside `$group`
+  - Corrected the approach to compute the bucket key in `_id` and project it later into `ts`
 
-- AI suggested global lock — rejected because it removed concurrency
-- Replaced with per-device async lock
+- Bucket semantics
+  - Clarified that bucket start times are aligned to interval boundaries, not automatically anchored to the request `from` value
 
-If none:
+No AI-generated output was accepted as final without review. AI was used to accelerate scaffolding, reasoning, and test setup, while implementation details, correctness, and requirement alignment were manually verified and refined before submission.

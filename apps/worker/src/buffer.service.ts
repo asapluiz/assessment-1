@@ -42,7 +42,7 @@ export class BufferService {
   addEvent(event: SensorEvent): void {
     let buffer = this.buffers.get(event.deviceId);
     if (!buffer) {
-      buffer = { items: [], timer: null };
+      buffer = { items: [], timer: null, flushing: false };
       this.buffers.set(event.deviceId, buffer);
     }
 
@@ -70,7 +70,8 @@ export class BufferService {
   async flush(deviceId: string): Promise<void> {
     const buffer = this.buffers.get(deviceId);
     const items = buffer?.items;
-    if (!items?.length) return;
+    if (!items?.length || buffer?.flushing) return;
+    if (buffer) buffer.flushing = true;
 
     const toFlush = items;
 
@@ -85,6 +86,8 @@ export class BufferService {
     } catch (err) {
       logger.error(`Flush failed for ${deviceId}: ${(err as Error).message}`);
       return;
+    } finally {
+      if (buffer) buffer.flushing = false;
     }
     items.length = 0;
 
